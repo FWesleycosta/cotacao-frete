@@ -133,6 +133,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           MENSAGEM="$(git log -1 --format=%s)"
+          # O yq alterou deploy/kustomization.yaml; o resultado já está em
+          # $RUNNER_TEMP, então a cópia de trabalho volta ao commit.
+          git reset -q --hard
           if git ls-remote --exit-code --heads origin ambiente/lab >/dev/null; then
             git switch -q ambiente/lab
           else
