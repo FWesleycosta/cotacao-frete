@@ -1,4 +1,4 @@
-# Gerado pela CI a partir de deploy/ no commit d292e4e3c02d35a0082eba0a845cd61589898dc5.
+# Gerado pela CI a partir de deploy/ no commit cf7d17cc4043c969f19fb6f2e2878856ffb16a3d.
 # Não edite: mude deploy/ num pull request.
 apiVersion: v1
 kind: Service
@@ -48,7 +48,7 @@ spec:
           value: cotacao-frete
         - name: PORT
           value: "8080"
-        image: ghcr.io/fwesleycosta/cotacao-frete:sha-d292e4e
+        image: ghcr.io/fwesleycosta/cotacao-frete:sha-cf7d17c
         livenessProbe:
           httpGet:
             path: /healthz
