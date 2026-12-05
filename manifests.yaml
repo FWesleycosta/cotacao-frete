@@ -1,0 +1,201 @@
+# Gerado pela CI a partir de deploy/ no commit d292e4e3c02d35a0082eba0a845cd61589898dc5.
+# Não edite: mude deploy/ num pull request.
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: cotacao-frete
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cotacao-frete
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cotacao-frete
+        app.kubernetes.io/part-of: desenvolvimento
+        backstage.io/kubernetes-id: cotacao-frete
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SERVICO
+          value: cotacao-frete
+        - name: PORT
+          value: "8080"
+        image: ghcr.io/fwesleycosta/cotacao-frete:sha-d292e4e
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 20
+        name: app
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+        resources:
+          limits:
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        startupProbe:
+          failureThreshold: 30
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: cotacao-frete
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cotacao-frete
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  maxReplicas: 4
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cotacao-frete
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  hostnames:
+  - cotacao-frete.apps.lab.local
+  parentRefs:
+  - name: lab-gateway
+    namespace: gateway-infra
+    sectionName: https-apps
+  rules:
+  - backendRefs:
+    - name: cotacao-frete
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete-redirect
+spec:
+  hostnames:
+  - cotacao-frete.apps.lab.local
+  parentRefs:
+  - name: lab-gateway
+    namespace: gateway-infra
+    sectionName: http
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    app.kubernetes.io/name: cotacao-frete
+    app.kubernetes.io/part-of: desenvolvimento
+    backstage.io/kubernetes-id: cotacao-frete
+  name: cotacao-frete
+spec:
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: envoy-gateway-system
+      podSelector:
+        matchLabels:
+          gateway.envoyproxy.io/owning-gateway-name: lab-gateway
+    ports:
+    - port: http
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cotacao-frete
+  policyTypes:
+  - Ingress
