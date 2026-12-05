@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editores e IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Documentação (TechDocs/MkDocs)
+site/
+.venv/
+
+# Build
+bin/
+obj/
+node_modules/
+coverage/

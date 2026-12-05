@@ -1,0 +1,24 @@
+# Manifests do cotacao-frete no cluster do lab. A CI troca a imagem `app`
+# pela do commit (kustomize edit set image) e grava o resultado renderizado no
+# branch ambiente/lab, que o Argo CD lê. Não edite o branch à mão: mude aqui,
+# num pull request.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: cotacao-frete
+      app.kubernetes.io/part-of: desenvolvimento
+      backstage.io/kubernetes-id: cotacao-frete
+    includeSelectors: false
+    includeTemplates: true
+resources:
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+images:
+  - name: app
+    newName: ghcr.io/fwesleycosta/cotacao-frete
+    newTag: main

@@ -1,0 +1,172 @@
+# Entrega contínua: teste, imagem e deploy por GitOps.
+#
+#   pull request  -> testa e monta a imagem (sem publicar)
+#   push na main  -> testa, publica ghcr.io/<dono>/<repo>:sha-<commit> e grava
+#                    os manifests renderizados no branch ambiente/lab
+#
+# O Argo CD lê o branch ambiente/lab: cada deploy é um commit, com o diff
+# exato do que mudou no cluster. Voltar uma versão = reverter o último commit
+# desse branch.
+name: Entrega
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  imagem:
+    name: Testes e imagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      imagem: ${{ steps.nome.outputs.imagem }}
+      tag: ${{ steps.nome.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # O ghcr.io só aceita minúsculas.
+      - name: Nome da imagem
+        id: nome
+        run: |
+          echo "imagem=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Os testes rodam dentro do Dockerfile (estágio `teste`): o mesmo
+      # ambiente na máquina de quem desenvolve e aqui.
+      - name: Testes
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: teste
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Entra no ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags e labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ steps.nome.outputs.imagem }}
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+
+      # provenance e sbom desligados: cada um vira uma versão sem tag no ghcr.io.
+      - name: Imagem
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          provenance: false
+          sbom: false
+          build-args: VERSAO=${{ steps.nome.outputs.tag }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy no lab (GitOps)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: imagem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    # Um deploy por vez, na ordem dos commits.
+    concurrency:
+      group: deploy-lab
+      cancel-in-progress: false
+    environment:
+      name: lab
+    env:
+      IMAGEM: ${{ needs.imagem.outputs.imagem }}
+      TAG: ${{ needs.imagem.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # yq e kubectl já vêm na imagem do runner.
+      - name: Renderiza os manifests com a imagem do commit
+        run: |
+          yq -i '.images[0].newName = strenv(IMAGEM) | .images[0].newTag = strenv(TAG)' deploy/kustomization.yaml
+          {
+            echo "# Gerado pela CI a partir de deploy/ no commit ${GITHUB_SHA}."
+            echo "# Não edite: mude deploy/ num pull request."
+            kubectl kustomize deploy
+          } > "$RUNNER_TEMP/manifests.yaml"
+          cat "$RUNNER_TEMP/manifests.yaml"
+
+      - name: Grava no branch ambiente/lab
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MENSAGEM="$(git log -1 --format=%s)"
+          if git ls-remote --exit-code --heads origin ambiente/lab >/dev/null; then
+            git switch -q ambiente/lab
+          else
+            git switch -q --orphan ambiente/lab
+          fi
+          git rm -rq --ignore-unmatch .
+          cp "$RUNNER_TEMP/manifests.yaml" manifests.yaml
+          printf '# ambiente/lab\n\nManifests que o Argo CD aplica, gerados pela CI. Cada commit é um deploy.\nPara voltar uma versão: `git revert` do último commit deste branch.\n' > README.md
+          git add manifests.yaml README.md
+          if git diff --cached --quiet; then
+            echo "Nada mudou nos manifests."
+            exit 0
+          fi
+          git commit -q -m "deploy: ${TAG} (${MENSAGEM})"
+          git push -q origin ambiente/lab
+          {
+            echo "### Deploy no lab"
+            echo
+            echo "- Imagem: \`${IMAGEM}:${TAG}\`"
+            echo "- Branch: \`ambiente/lab\` ($(git rev-parse --short HEAD))"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  limpeza:
+    name: Guarda só as 5 imagens mais novas
+    if: github.event_name != 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          min-versions-to-keep: 5
+# 

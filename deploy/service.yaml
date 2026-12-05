@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cotacao-frete
+spec:
+  selector:
+    app.kubernetes.io/name: cotacao-frete
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

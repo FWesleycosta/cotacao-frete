@@ -1,0 +1,33 @@
+# Cotacao Frete
+
+API de cotações de frete, vitrine do caminho dourado da plataforma
+
+No ar em **https://cotacao-frete.apps.lab.local** · Go · criado pelo portal ([template Serviço do zero ao ar](https://backstage.lab.local/create/templates/default/servico-zero-ao-ar)).
+
+| Rota           | Para quê                                                            |
+| -------------- | ------------------------------------------------------------------- |
+| `GET /`        | Resposta de exemplo, com a versão que está no ar                    |
+| `GET /healthz` | Liveness: o processo está vivo                                      |
+| `GET /readyz`  | Readiness: pronto para receber tráfego (503 durante o desligamento) |
+| `GET /metrics` | Métricas no formato do Prometheus                                   |
+
+## Rodar na sua máquina
+
+```sh
+go test ./... && go run .
+```
+
+Com Docker, o mesmo ambiente da CI:
+
+```sh
+docker build --target teste .   # testes
+docker build -t cotacao-frete . && docker run --rm -p 8080:8080 cotacao-frete
+```
+
+## Como uma mudança chega ao ar
+
+1. Pull request para a `develop` (a CI testa e monta a imagem).
+2. Release para a `main`: a CI publica `ghcr.io/fwesleycosta/cotacao-frete:sha-<commit>` e grava os manifests no branch `ambiente/lab`.
+3. O Argo CD aplica no namespace `app-cotacao-frete`.
+
+Detalhes, rollback e operação na documentação (TechDocs) no portal.

@@ -1,0 +1,7 @@
+site_name: "Cotacao Frete"
+nav:
+  - Início: index.md
+  - Como entrega: entrega.md
+  - Operação: operacao.md
+plugins:
+  - techdocs-core

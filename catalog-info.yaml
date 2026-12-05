@@ -1,0 +1,32 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: "cotacao-frete"
+  title: "Cotacao Frete"
+  description: "API de cotações de frete, vitrine do caminho dourado da plataforma"
+  tags:
+    - go
+  annotations:
+    github.com/project-slug: FWesleycosta/cotacao-frete
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/source-template: template:default/servico-zero-ao-ar
+    # Abas Kubernetes e Logs: pods com o rótulo backstage.io/kubernetes-id.
+    backstage.io/kubernetes-id: cotacao-frete
+    backstage.io/kubernetes-namespace: app-cotacao-frete
+    # Aba Argo CD: a Application que o ApplicationSet servicos cria.
+    argocd/app-name: app-cotacao-frete
+  links:
+    - url: https://cotacao-frete.apps.lab.local
+      title: Serviço no ar
+      icon: web
+    - url: https://argocd.lab.local/applications/argocd/app-cotacao-frete
+      title: Argo CD
+      icon: dashboard
+    - url: https://github.com/FWesleycosta/cotacao-frete/actions/workflows/entrega.yml
+      title: Esteira de entrega
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: "fwesleycosta"
+  system: "desenvolvimento"

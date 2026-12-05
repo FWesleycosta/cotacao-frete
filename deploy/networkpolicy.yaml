@@ -1,0 +1,21 @@
+# Só o Envoy do lab-gateway chega na porta do serviço. Qualquer outro pod do
+# cluster fica de fora (as sondas do kubelet vêm do nó e continuam passando).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cotacao-frete
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cotacao-frete
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: lab-gateway
+      ports:
+        - port: http

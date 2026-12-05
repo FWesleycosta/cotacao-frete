@@ -1,0 +1,36 @@
+# https://cotacao-frete.apps.lab.local, pelo listener https-apps do lab-gateway
+# (certificado curinga *.apps.lab.local).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cotacao-frete
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: gateway-infra
+      sectionName: https-apps
+  hostnames:
+    - cotacao-frete.apps.lab.local
+  rules:
+    - backendRefs:
+        - name: cotacao-frete
+          port: 80
+---
+# Quem abrir http:// vai para https://.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cotacao-frete-redirect
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: gateway-infra
+      sectionName: http
+  hostnames:
+    - cotacao-frete.apps.lab.local
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
