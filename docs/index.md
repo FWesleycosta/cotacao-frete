@@ -9,7 +9,7 @@ API de cotações de frete, vitrine do caminho dourado da plataforma
 | Namespace              | `app-cotacao-frete`       |
 | Application do Argo CD | `app-cotacao-frete`       |
 | Imagem                 | `ghcr.io/fwesleycosta/cotacao-frete` |
-| Dono                   | `fwesleycosta`          |
+| Dono                   | `plataforma`            |
 
 ## O que já vem pronto
 

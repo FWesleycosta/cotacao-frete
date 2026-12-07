@@ -28,5 +28,5 @@ metadata:
 spec:
   type: service
   lifecycle: experimental
-  owner: "fwesleycosta"
+  owner: "plataforma"
   system: "desenvolvimento"
