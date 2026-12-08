@@ -1,0 +1,85 @@
+# Versões: tag e GitHub Release ao mergear uma release ou um hotfix.
+#
+#   PR de release/vX.Y.Z ou hotfix/vX.Y.Z mergeado na main
+#     -> tag anotada vX.Y.Z no merge commit
+#     -> GitHub Release com o trecho da versão no CHANGELOG.md
+#
+# Se a tag já existir (criada à mão), não faz nada.
+name: Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Tag e release
+    if: >-
+      github.event.pull_request.merged == true &&
+      (startsWith(github.event.pull_request.head.ref, 'release/v') ||
+       startsWith(github.event.pull_request.head.ref, 'hotfix/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Versão
+        id: versao
+        run: |
+          VERSAO="${BRANCH#*/}"
+          if [[ ! "$VERSAO" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A branch ${BRANCH} não termina numa versão vX.Y.Z."
+            exit 1
+          fi
+          echo "versao=${VERSAO}" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSAO}" >/dev/null; then
+            echo "::notice::A tag ${VERSAO} já existe; nada a fazer."
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag
+        if: steps.versao.outputs.existe != 'true'
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSAO" -m "release ${VERSAO}"
+          git push origin "$VERSAO"
+
+      # Notas = trecho "## [X.Y.Z]" do CHANGELOG.md, até a próxima versão.
+      # Sem esse trecho, o GitHub gera as notas pelos PRs.
+      - name: Release
+        if: steps.versao.outputs.existe != 'true'
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          NOTAS="$RUNNER_TEMP/notas.md"
+          if [[ -f CHANGELOG.md ]]; then
+            awk -v v="${VERSAO#v}" '
+              index($0, "## [" v "]") == 1 { dentro = 1; next }
+              dentro && /^## \[/ { exit }
+              dentro { print }
+            ' CHANGELOG.md > "$NOTAS"
+          fi
+          if [[ -s "$NOTAS" ]] && grep -q '[^[:space:]]' "$NOTAS"; then
+            gh release create "$VERSAO" --title "$VERSAO" --notes-file "$NOTAS" --verify-tag
+          else
+            echo "::notice::Sem o trecho ${VERSAO#v} no CHANGELOG.md; notas geradas pelo GitHub."
+            gh release create "$VERSAO" --title "$VERSAO" --generate-notes --verify-tag
+          fi

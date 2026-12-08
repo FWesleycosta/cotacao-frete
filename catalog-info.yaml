@@ -2,8 +2,8 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: "cotacao-frete"
-  title: "Cotacao Frete"
-  description: "API de cotações de frete, vitrine do caminho dourado da plataforma"
+  title: "Cotação de frete"
+  description: "Serviço de exemplo criado pelo portal, que mostra o caminho de um serviço novo até ficar no ar."
   tags:
     - go
   annotations:
@@ -28,5 +28,5 @@ metadata:
 spec:
   type: service
   lifecycle: experimental
-  owner: "fwesleycosta"
+  owner: "plataforma"
   system: "desenvolvimento"
