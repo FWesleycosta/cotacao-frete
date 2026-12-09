@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.5] - 2026-12-09
+### Corrigido
+- As raspagens do Prometheus no `/metrics` deixam de gerar uma linha de log cada uma, e a aba Logs do portal mostra só as requisições de verdade.
+
 ## [0.1.4] - 2026-12-09
 ### Alterado
 - Os pull requests passam a rodar a checagem do catálogo, que confere o `catalog-info.yaml` antes do merge.
