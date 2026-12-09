@@ -65,6 +65,27 @@ func TestMetricasContamAsRequisicoes(t *testing.T) {
 	}
 }
 
+func TestSondasEMetricasNaoVaoParaOLog(t *testing.T) {
+	var log strings.Builder
+	h := NewApp(Config{Servico: "teste", Versao: "v0"}, slog.New(slog.NewJSONHandler(&log, nil))).Handler()
+	// Chama o handler direto, sem servidor: o log é escrito depois da
+	// resposta, e assim não há corrida entre a escrita e a leitura.
+	chama := func(rota string) {
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, rota, nil))
+	}
+
+	for _, rota := range []string{"/healthz", "/readyz", "/metrics"} {
+		chama(rota)
+	}
+	if log.Len() != 0 {
+		t.Fatalf("esperava log vazio, veio:\n%s", log.String())
+	}
+	chama("/")
+	if !strings.Contains(log.String(), `"caminho":"/"`) {
+		t.Fatalf("a rota / devia ir para o log, veio:\n%s", log.String())
+	}
+}
+
 func TestRotaDesconhecidaDa404(t *testing.T) {
 	_, srv := novoServidor(t)
 	if c, _ := get(t, srv.URL+"/nao-existe"); c != http.StatusNotFound {
