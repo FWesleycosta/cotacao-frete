@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.4] - 2026-12-09
+### Alterado
+- Os pull requests passam a rodar a checagem do catálogo, que confere o `catalog-info.yaml` antes do merge.
+
 ## [0.1.3] - 2026-12-07
 ### Alterado
 - No catálogo do portal, o serviço passa a ter o time `plataforma` como dono, o título "Cotação de frete" e uma descrição que diz o que ele é: o serviço de exemplo criado pelo portal.
