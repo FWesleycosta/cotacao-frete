@@ -71,6 +71,10 @@ func (a *App) raiz(w http.ResponseWriter, _ *http.Request) {
 	})
 }
 
+// semLog lista as rotas chamadas pelo cluster (sondas e raspagem do
+// Prometheus): elas entram nas métricas, mas não no log.
+var semLog = map[string]bool{"/healthz": true, "/readyz": true, "/metrics": true}
+
 // observa mede cada requisição e escreve uma linha de log em JSON.
 func (a *App) observa(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -91,7 +95,7 @@ func (a *App) observa(next http.Handler) http.Handler {
 		a.qtd[rota]++
 		a.mu.Unlock()
 
-		if r.URL.Path != "/healthz" && r.URL.Path != "/readyz" {
+		if !semLog[r.URL.Path] {
 			a.log.Info("requisicao", "metodo", r.Method, "caminho", r.URL.Path,
 				"codigo", rec.codigo, "duracao_ms", d.Milliseconds())
 		}
