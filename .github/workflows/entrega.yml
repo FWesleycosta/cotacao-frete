@@ -1,18 +1,18 @@
-# Entrega contínua: teste, imagem e deploy por GitOps.
+# Entrega contínua: testes e imagem; o deploy é pelo homelab-gitops.
 #
-#   pull request  -> testa e monta a imagem (sem publicar)
-#   push na main  -> testa, publica ghcr.io/<dono>/<repo>:sha-<commit> e grava
-#                    os manifests renderizados no branch ambiente/lab
+#   pull request          -> testa e monta a imagem (sem publicar); é o check
+#                            obrigatório "Testes e imagem" da develop e da main
+#   push na develop/main  -> testa e publica ghcr.io/<dono>/<repo>:sha-<commit>
 #
-# O Argo CD lê o branch ambiente/lab: cada deploy é um commit, com o diff
-# exato do que mudou no cluster. Voltar uma versão = reverter o último commit
-# desse branch.
+# A esteira não faz deploy. A versão no ar fica no homelab-gitops, em
+# servicos/<repo>/kustomization.yaml (commit de deploy/ + tag da imagem):
+# publicar ou voltar uma versão é um PR que troca os dois.
 name: Entrega
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [develop, main]
     paths-ignore:
       - 'docs/**'
       - '**.md'
@@ -95,81 +95,38 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
-    name: Deploy no lab (GitOps)
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Como publicar
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGEM: ${{ steps.nome.outputs.imagem }}
+          TAG: ${{ steps.nome.outputs.tag }}
+        run: |
+          {
+            echo "### Imagem publicada"
+            echo
+            echo "\`${IMAGEM}:${TAG}\`"
+            echo
+            echo "Para pôr no ar, abra um PR no homelab-gitops trocando, em"
+            echo "\`servicos/${GITHUB_REPOSITORY#*/}/kustomization.yaml\`:"
+            echo
+            echo "- \`ref=\` para \`${GITHUB_SHA}\`"
+            echo "- \`newTag:\` para \`${TAG}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  limpeza:
+    name: Guarda só as 10 imagens mais novas
+    if: github.event_name != 'pull_request'
     needs: imagem
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
-    # Um deploy por vez, na ordem dos commits.
-    concurrency:
-      group: deploy-lab
-      cancel-in-progress: false
-    environment:
-      name: lab
-    env:
-      IMAGEM: ${{ needs.imagem.outputs.imagem }}
-      TAG: ${{ needs.imagem.outputs.tag }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      # yq e kubectl já vêm na imagem do runner.
-      - name: Renderiza os manifests com a imagem do commit
-        run: |
-          yq -i '.images[0].newName = strenv(IMAGEM) | .images[0].newTag = strenv(TAG)' deploy/kustomization.yaml
-          {
-            echo "# Gerado pela CI a partir de deploy/ no commit ${GITHUB_SHA}."
-            echo "# Não edite: mude deploy/ num pull request."
-            kubectl kustomize deploy
-          } > "$RUNNER_TEMP/manifests.yaml"
-          cat "$RUNNER_TEMP/manifests.yaml"
-
-      - name: Grava no branch ambiente/lab
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          MENSAGEM="$(git log -1 --format=%s)"
-          # O yq alterou deploy/kustomization.yaml; o resultado já está em
-          # $RUNNER_TEMP, então a cópia de trabalho volta ao commit.
-          git reset -q --hard
-          if git ls-remote --exit-code --heads origin ambiente/lab >/dev/null; then
-            git switch -q ambiente/lab
-          else
-            git switch -q --orphan ambiente/lab
-          fi
-          git rm -rq --ignore-unmatch .
-          cp "$RUNNER_TEMP/manifests.yaml" manifests.yaml
-          printf '# ambiente/lab\n\nManifests que o Argo CD aplica, gerados pela CI. Cada commit é um deploy.\nPara voltar uma versão: `git revert` do último commit deste branch.\n' > README.md
-          git add manifests.yaml README.md
-          if git diff --cached --quiet; then
-            echo "Nada mudou nos manifests."
-            exit 0
-          fi
-          git commit -q -m "deploy: ${TAG} (${MENSAGEM})"
-          git push -q origin ambiente/lab
-          {
-            echo "### Deploy no lab"
-            echo
-            echo "- Imagem: \`${IMAGEM}:${TAG}\`"
-            echo "- Branch: \`ambiente/lab\` ($(git rev-parse --short HEAD))"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  limpeza:
-    name: Guarda só as 5 imagens mais novas
-    if: github.event_name != 'pull_request'
-    needs: deploy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
       packages: write
+    # A versão no ar e a anterior (para voltar) precisam continuar no
+    # ghcr.io: com folga, porque a publicação vem depois dos merges.
     steps:
       - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
         with:
           package-name: ${{ github.event.repository.name }}
           package-type: container
-          min-versions-to-keep: 5
+          min-versions-to-keep: 10
 # 
