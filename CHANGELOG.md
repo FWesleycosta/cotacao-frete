@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Alterado
+- A esteira passa a rodar o lint (gofmt e go vet, no estágio `lint` do Dockerfile) antes dos testes, dentro do check "Testes e imagem".
+- Os pull requests para a `develop` e a `main` passam a exigir o check "titulo / Título no padrão", que confere o título contra o Conventional Commits.
+
 ## [0.2.1] - 2026-12-10
 ### Alterado
 - No catálogo do portal, o serviço passa a ter o Time de Vendas como dono, no lugar da Plataforma DevOps.

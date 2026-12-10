@@ -10,7 +10,7 @@ PR no homelab-gitops ───► servicos/cotacao-frete/kustomization.yaml
                   Argo CD (app-cotacao-frete) ─► namespace app-cotacao-frete
 ```
 
-1. **Pull request**: a esteira `Entrega` roda os testes (estágio `teste` do Dockerfile) e monta a imagem, sem publicar. O job **Testes e imagem** é obrigatório para o merge na `develop` e na `main`.
+1. **Pull request**: a esteira `Entrega` roda o lint e os testes (estágios `lint` e `teste` do Dockerfile) e monta a imagem, sem publicar. O job **Testes e imagem** e o check **titulo / Título no padrão**, que confere o título do PR, são obrigatórios para o merge na `develop` e na `main`.
 2. **Merge na `develop` ou na `main`**: publica `ghcr.io/fwesleycosta/cotacao-frete:sha-<commit>`. O resumo da execução mostra o commit e a tag para publicar.
 3. **Publicação**: um PR no homelab-gitops troca, em `servicos/cotacao-frete/kustomization.yaml`, o `ref=` (commit de `deploy/`) e o `newTag:` (imagem do mesmo commit).
 4. **Argo CD**: a Application `app-cotacao-frete` lê essa pasta e aplica no cluster (sync automático, com `prune` e `selfHeal`).
