@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2026-12-10
+### Alterado
+- No catálogo do portal, o serviço passa a ter o Time de Vendas como dono, no lugar da Plataforma DevOps.
+
 ## [0.2.0] - 2026-12-10
 ### Alterado
 - A versão no ar passa a ser escolhida no homelab-gitops: um PR troca o commit e a imagem em `servicos/cotacao-frete/kustomization.yaml`, e voltar uma versão é reverter esse PR. A esteira só testa e publica a imagem, agora também a cada merge na `develop`, e guarda as 10 imagens mais novas.
