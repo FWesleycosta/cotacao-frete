@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.0] - 2026-12-10
+### Alterado
+- A versão no ar passa a ser escolhida no homelab-gitops: um PR troca o commit e a imagem em `servicos/cotacao-frete/kustomization.yaml`, e voltar uma versão é reverter esse PR. A esteira só testa e publica a imagem, agora também a cada merge na `develop`, e guarda as 10 imagens mais novas.
+- Os pull requests para a `develop` e a `main` só podem ser mesclados com o job "Testes e imagem" verde.
+
 ## [0.1.5] - 2026-12-09
 ### Corrigido
 - As raspagens do Prometheus no `/metrics` deixam de gerar uma linha de log cada uma, e a aba Logs do portal mostra só as requisições de verdade.
