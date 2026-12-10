@@ -20,6 +20,7 @@ go test ./... && go run .
 Com Docker, o mesmo ambiente da CI:
 
 ```sh
+docker build --target lint .    # gofmt e go vet
 docker build --target teste .   # testes
 docker build -t cotacao-frete . && docker run --rm -p 8080:8080 cotacao-frete
 ```
