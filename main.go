@@ -15,11 +15,6 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	// TESTE da M1 parte 2 do portal: quebra o deploy de propósito; será revertido.
-	if os.Getenv("DATABASE_URL") == "" {
-		logger.Error("DATABASE_URL não definida")
-		os.Exit(1)
-	}
 	cfg := Config{
 		Servico: env("SERVICO", "servico"),
 		Versao:  env("VERSAO", "dev"),
