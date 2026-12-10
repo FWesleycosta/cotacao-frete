@@ -27,7 +27,7 @@ docker build -t cotacao-frete . && docker run --rm -p 8080:8080 cotacao-frete
 ## Como uma mudança chega ao ar
 
 1. Pull request para a `develop` (a CI testa e monta a imagem).
-2. Release para a `main`: a CI publica `ghcr.io/fwesleycosta/cotacao-frete:sha-<commit>` e grava os manifests no branch `ambiente/lab`.
-3. O Argo CD aplica no namespace `app-cotacao-frete`.
+2. Merge na `develop` ou na `main`: a CI publica `ghcr.io/fwesleycosta/cotacao-frete:sha-<commit>`. O merge de uma `release/vX.Y.Z` ou de um `hotfix/vX.Y.Z` na `main` também cria a tag `vX.Y.Z` e a GitHub Release.
+3. Publicação: um PR no homelab-gitops troca o commit e a tag em `servicos/cotacao-frete/kustomization.yaml`; depois do merge, o Argo CD aplica no namespace `app-cotacao-frete`.
 
 Detalhes, rollback e operação na documentação (TechDocs) no portal.

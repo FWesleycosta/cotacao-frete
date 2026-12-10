@@ -26,7 +26,7 @@ kubectl -n app-cotacao-frete describe pod -l app.kubernetes.io/name=cotacao-fret
 | Sintoma                                   | Causa provável                           | O que fazer                                               |
 | ----------------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
 | `ImagePullBackOff`                        | A imagem no ghcr.io ficou privada        | Torne o pacote público em _Package settings_ no GitHub    |
-| Application `Missing` / `ComparisonError` | O branch `ambiente/lab` ainda não existe | Espere a primeira execução da esteira `Entrega` na `main` |
+| `ImagePullBackOff` logo após publicar     | A imagem do commit ainda não saiu        | Espere a esteira `Entrega` daquele commit terminar        |
 | 503 no navegador                          | Nenhum pod pronto                        | Veja a aba Kubernetes e os eventos do pod                 |
 | `OOMKilled`                               | Memória acima do limite                  | Aumente `limits.memory` em `deploy/deployment.yaml`       |
 
