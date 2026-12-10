@@ -1,7 +1,7 @@
-# Manifests do cotacao-frete no cluster do lab. A CI troca a imagem `app`
-# pela do commit (kustomize edit set image) e grava o resultado renderizado no
-# branch ambiente/lab, que o Argo CD lê. Não edite o branch à mão: mude aqui,
-# num pull request.
+# Manifests do cotacao-frete no cluster do lab. Quem aplica é o Argo CD,
+# pelo homelab-gitops (servicos/cotacao-frete/kustomization.yaml), que
+# fixa um commit deste repositório e troca a tag da imagem. O `newTag: main`
+# abaixo vale só para o kustomize local. Mude aqui, num pull request.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 labels:
