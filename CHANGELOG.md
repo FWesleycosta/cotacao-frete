@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Corrigido
+- O catálogo passa a dizer onde está a versão no ar (`lab.local/publicacao`), para o portal mostrar "No ar" e o botão de voltar versão na aba Esteira CI/CD.
+
 ### Alterado
 - A esteira passa a rodar o lint (gofmt e go vet, no estágio `lint` do Dockerfile) antes dos testes, dentro do check "Testes e imagem".
 - Os pull requests para a `develop` e a `main` passam a exigir o check "titulo / Título no padrão", que confere o título contra o Conventional Commits.
