@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-11
+
+### Corrigido
+
+- Teste da I16: hotfix aberto pelo portal, não mesclar
+
 ## [0.2.2] - 2026-12-10
 ### Alterado
 - A esteira passa a rodar o lint (gofmt e go vet, no estágio `lint` do Dockerfile) antes dos testes, dentro do check "Testes e imagem".
