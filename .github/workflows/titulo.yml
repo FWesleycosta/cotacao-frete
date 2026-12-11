@@ -1,0 +1,16 @@
+# Confere o título do PR contra o Conventional Commits do padrão Git.
+#
+# É o check obrigatório "titulo / Título no padrão" da develop e da main. No
+# squash, o título vira a mensagem do commit, então ele entra no histórico e
+# no CHANGELOG. A regra fica no Reusable-Actions (validar-titulo.yml).
+# O tipo edited faz o check rodar de novo quando o título é corrigido.
+name: Título
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [develop, main]
+
+jobs:
+  titulo:
+    uses: FWesleycosta/Reusable-Actions/.github/workflows/validar-titulo.yml@main
