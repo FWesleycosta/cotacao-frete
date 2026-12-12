@@ -32,3 +32,6 @@ spec:
   lifecycle: experimental
   owner: "vendas"
   system: "desenvolvimento"
+  # Aba Dependências do portal: as APIs de outros serviços que este chama.
+  consumesApis:
+    - api:default/clientes
