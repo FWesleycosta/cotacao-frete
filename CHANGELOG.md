@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-12
+
+### Alterado
+
+- O catálogo declara que o serviço usa a API `clientes` do Cadastro, e a ligação aparece na aba Dependências do portal.
+
 ## [0.2.5] - 2026-12-12
 
 ### Alterado
