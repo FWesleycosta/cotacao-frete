@@ -1,0 +1,57 @@
+# Atualização das dependências: toda segunda de manhã, um pull request por
+# grupo para a develop (Git Flow). Cada PR passa pelos mesmos checks de um
+# PR comum; o "Catálogo no padrão" lê o CATALOGO_TOKEN dos secrets do
+# Dependabot, gravado pelo portal na criação do repositório.
+#
+#   gomod           bibliotecas do código, título build(deps): ...
+#   docker          imagens base do Dockerfile, só versões menores e
+#                   correções (trocar a versão maior do runtime é decisão
+#                   do time), título build(deps): ...
+#   github-actions  actions dos workflows, título ci(deps): ...
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    groups:
+      gomod:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+      include: scope
+  - package-ecosystem: docker
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    groups:
+      docker:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+      include: scope
