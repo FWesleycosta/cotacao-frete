@@ -3,5 +3,7 @@ nav:
   - Início: index.md
   - Como entrega: entrega.md
   - Operação: operacao.md
+  - Runbook: runbook.md
+  - Incidentes: incidentes/index.md
 plugins:
   - techdocs-core
