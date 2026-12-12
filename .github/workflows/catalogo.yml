@@ -1,3 +1,9 @@
+# Confere o catalog-info.yaml contra o padrão de nomenclatura.
+#
+# É o check obrigatório "catalogo / Catálogo no padrão" da develop e da main.
+# As regras ficam no Reusable-Actions (validar-catalogo.yml). O secret
+# CATALOGO_TOKEN lê os times, sistemas e áreas do backstage e foi gravado
+# pelo portal na criação do repositório.
 name: Catálogo
 
 on:
@@ -9,3 +15,4 @@ jobs:
     uses: FWesleycosta/Reusable-Actions/.github/workflows/validar-catalogo.yml@main
     secrets:
       CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
+# 
