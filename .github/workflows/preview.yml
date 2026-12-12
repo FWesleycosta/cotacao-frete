@@ -24,7 +24,9 @@ concurrency:
 
 jobs:
   preview:
-    uses: FWesleycosta/Reusable-Actions/.github/workflows/preview.yml@main
+    uses: FWesleycosta/Reusable-Actions/.github/workflows/preview.yml@feature/preview-limites
+    with:
+      limite: 1
     permissions:
       contents: write
       issues: write
