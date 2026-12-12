@@ -1,8 +1,14 @@
 # Entrega contínua: testes e imagem; o deploy é pelo homelab-gitops.
 #
-#   pull request          -> lint, testes e a imagem (sem publicar); é o check
-#                            obrigatório "Testes e imagem" da develop e da main
-#   push na develop/main  -> lint, testes e publica ghcr.io/<dono>/<repo>:sha-<commit>
+#   pull request          -> lint, testes, a imagem e a análise dela (sem
+#                            publicar); é o check obrigatório "Testes e imagem"
+#                            da develop e da main
+#   push na develop/main  -> lint, testes, análise e publica
+#                            ghcr.io/<dono>/<repo>:sha-<commit>
+#
+# Os passos ficam no Reusable-Actions (.github/actions/entrega), chamados pela
+# @main: uma correção lá chega a todos os serviços sem PR. O nome do job é o
+# do check obrigatório; não o troque sem trocar a proteção das branches.
 #
 # A esteira não faz deploy. A versão no ar fica no homelab-gitops, em
 # servicos/<repo>/kustomization.yaml (commit de deploy/ + tag da imagem):
@@ -25,10 +31,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   imagem:
     name: Testes e imagem
@@ -37,90 +39,8 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      imagem: ${{ steps.nome.outputs.imagem }}
-      tag: ${{ steps.nome.outputs.tag }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # O ghcr.io só aceita minúsculas.
-      - name: Nome da imagem
-        id: nome
-        run: |
-          echo "imagem=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      # Lint e testes rodam dentro do Dockerfile (estágios `lint` e `teste`):
-      # o mesmo ambiente na máquina de quem desenvolve e aqui. Se o lint
-      # falhar, o check "Testes e imagem" falha e o merge fica barrado.
-      - name: Lint
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          target: lint
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Testes
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          target: teste
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Entra no ghcr.io
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Tags e labels
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ steps.nome.outputs.imagem }}
-          tags: |
-            type=sha,prefix=sha-
-            type=ref,event=branch
-
-      # provenance e sbom desligados: cada um vira uma versão sem tag no ghcr.io.
-      - name: Imagem
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          provenance: false
-          sbom: false
-          build-args: VERSAO=${{ steps.nome.outputs.tag }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Como publicar
-        if: github.event_name != 'pull_request'
-        env:
-          IMAGEM: ${{ steps.nome.outputs.imagem }}
-          TAG: ${{ steps.nome.outputs.tag }}
-        run: |
-          {
-            echo "### Imagem publicada"
-            echo
-            echo "\`${IMAGEM}:${TAG}\`"
-            echo
-            echo "Para pôr no ar, abra um PR no homelab-gitops trocando, em"
-            echo "\`servicos/${GITHUB_REPOSITORY#*/}/kustomization.yaml\`:"
-            echo
-            echo "- \`ref=\` para \`${GITHUB_SHA}\`"
-            echo "- \`newTag:\` para \`${TAG}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: FWesleycosta/Reusable-Actions/.github/actions/entrega@main
 
   limpeza:
     name: Guarda só as 10 imagens mais novas

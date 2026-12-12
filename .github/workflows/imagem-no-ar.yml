@@ -1,0 +1,30 @@
+# Analisa a imagem que está no ar, toda semana.
+#
+# A análise do PR (entrega.yml) olha a imagem nova; esta olha a que já roda,
+# porque falhas novas aparecem depois do deploy. A versão no ar é a tag em
+# servicos/<repo>/kustomization.yaml no homelab-gitops, lida com o secret
+# CATALOGO_TOKEN que o portal gravou na criação do repositório.
+#
+# O resultado vai para Security -> Code scanning, categoria imagem-no-ar, e
+# aparece na página do serviço no portal. Para analisar agora: Actions ->
+# Imagem no ar -> Run workflow.
+name: Imagem no ar
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagem:
+    uses: FWesleycosta/Reusable-Actions/.github/workflows/imagem-no-ar.yml@main
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    secrets:
+      CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
+# 

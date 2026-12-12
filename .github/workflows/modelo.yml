@@ -1,0 +1,26 @@
+# Confere, toda semana, se este serviço está em dia com o modelo.
+#
+# Compara os workflows, o template de PR e o dependabot.yml com o modelo
+# criar-servico do portal. Se algo mudou no modelo, abre ou atualiza a issue
+# "Modelo em dia" com o diff e o comando que aplica; em dia, fecha a issue.
+# Arquivo alterado de propósito: ponha o caminho em .github/modelo-ignorar.
+# A lógica fica no Reusable-Actions (modelo-em-dia.yml).
+name: Modelo em dia
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  modelo:
+    uses: FWesleycosta/Reusable-Actions/.github/workflows/modelo-em-dia.yml@main
+    permissions:
+      contents: read
+      issues: write
+    secrets:
+      CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
+# 
