@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-12
+
+### Alterado
+
+- As esteiras Entrega, Release e Preview passam a chamar a lógica do Reusable-Actions pela `@main`: uma correção lá chega a este serviço sem PR. O check obrigatório continua se chamando "Testes e imagem".
+- A esteira Entrega passa a analisar a imagem com o Trivy antes de publicar e barra o merge quando há falha CRITICAL ou HIGH com correção.
+
+### Adicionado
+
+- Esteira Imagem no ar: toda segunda analisa a imagem que está no ar e manda o resultado ao code scanning, categoria `imagem-no-ar`.
+- Esteira Modelo em dia: toda segunda compara os workflows, o template de PR e o `dependabot.yml` com o modelo criar-servico e abre uma issue quando há diferença.
+
 ## [0.2.4] - 2026-12-11
 
 ### Adicionado
