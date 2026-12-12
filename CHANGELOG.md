@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-11
+
+### Adicionado
+
+- O Dependabot abre toda segunda um pull request por grupo para a `develop`, com as atualizações das bibliotecas Go, da imagem base do Dockerfile (sem troca de versão maior) e das actions dos workflows.
+
 ## [0.2.3] - 2026-12-11
 
 ### Corrigido
