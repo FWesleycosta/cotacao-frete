@@ -1,9 +1,8 @@
 # Analisa a imagem que está no ar, toda semana.
 #
 # A análise do PR (entrega.yml) olha a imagem nova; esta olha a que já roda,
-# porque falhas novas aparecem depois do deploy. A versão no ar é a tag em
-# servicos/<repo>/kustomization.yaml no homelab-gitops, lida com o secret
-# CATALOGO_TOKEN que o portal gravou na criação do repositório.
+# porque falhas novas aparecem depois do deploy. A versão no ar é a do pedido
+# do serviço, pedidos/pedidos/servico-<repo>.yaml no kratix-pedidos.
 #
 # O resultado vai para Security -> Code scanning, categoria imagem-no-ar, e
 # aparece na página do serviço no portal. Para analisar agora: Actions ->

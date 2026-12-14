@@ -1,4 +1,4 @@
-# Entrega contínua: testes e imagem; o deploy é pelo homelab-gitops.
+# Entrega contínua: testes e imagem; o deploy é pelo pedido no kratix-pedidos.
 #
 #   pull request          -> lint, testes, a imagem e a análise dela (sem
 #                            publicar); é o check obrigatório "Testes e imagem"
@@ -10,9 +10,9 @@
 # @main: uma correção lá chega a todos os serviços sem PR. O nome do job é o
 # do check obrigatório; não o troque sem trocar a proteção das branches.
 #
-# A esteira não faz deploy. A versão no ar fica no homelab-gitops, em
-# servicos/<repo>/kustomization.yaml (commit de deploy/ + tag da imagem):
-# publicar ou voltar uma versão é um PR que troca os dois.
+# A esteira não faz deploy. A versão no ar fica no pedido do serviço, em
+# pedidos/pedidos/servico-<repo>.yaml no kratix-pedidos (spec.versao):
+# publicar ou voltar uma versão é um PR que troca esse campo.
 name: Entrega
 
 on:
@@ -43,19 +43,17 @@ jobs:
       - uses: FWesleycosta/Reusable-Actions/.github/actions/entrega@main
 
   limpeza:
-    name: Guarda só as 10 imagens mais novas
+    name: Apaga as imagens antigas
     if: github.event_name != 'pull_request'
     needs: imagem
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       packages: write
-    # A versão no ar e a anterior (para voltar) precisam continuar no
-    # ghcr.io: com folga, porque a publicação vem depois dos merges.
+    # Guarda as 10 mais novas, para dar para voltar, e a versão no ar, por
+    # mais antiga que seja: sem ela no ghcr.io, um Pod novo não sobe.
     steps:
-      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+      - uses: FWesleycosta/Reusable-Actions/.github/actions/limpeza@main
         with:
-          package-name: ${{ github.event.repository.name }}
-          package-type: container
-          min-versions-to-keep: 10
+          token-gitops: ${{ secrets.CATALOGO_TOKEN }}
 # 
