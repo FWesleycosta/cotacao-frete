@@ -5,8 +5,11 @@
 #   novo commit no PR       -> atualiza o mesmo ambiente
 #   PR fechado ou sem rótulo -> apaga o branch; o Argo CD apaga o ambiente
 #
-# O endereço é https://<repo>-pr-<n>.apps.lab.local. A lógica fica no
-# Reusable-Actions (preview.yml), chamada pela @main; a concurrency fica aqui.
+# O endereço é https://<repo>-pr-<n>.apps.lab.local. Os manifests são os de
+# produção: o pedido do serviço no kratix-pedidos, pelo script da Promise
+# servico, que fica num repositório privado (daí o CATALOGO_TOKEN). A lógica
+# fica no Reusable-Actions (preview.yml), chamada pela @main; a concurrency
+# fica aqui.
 name: Preview
 
 on:
@@ -30,4 +33,6 @@ jobs:
       issues: write
       packages: write
       pull-requests: write
+    secrets:
+      CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
 # 

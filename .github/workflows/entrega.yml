@@ -1,4 +1,4 @@
-# Entrega contínua: testes e imagem; o deploy é pelo homelab-gitops.
+# Entrega contínua: testes e imagem; o deploy é pelo pedido no kratix-pedidos.
 #
 #   pull request          -> lint, testes, a imagem e a análise dela (sem
 #                            publicar); é o check obrigatório "Testes e imagem"
@@ -10,9 +10,9 @@
 # @main: uma correção lá chega a todos os serviços sem PR. O nome do job é o
 # do check obrigatório; não o troque sem trocar a proteção das branches.
 #
-# A esteira não faz deploy. A versão no ar fica no homelab-gitops, em
-# servicos/<repo>/kustomization.yaml (commit de deploy/ + tag da imagem):
-# publicar ou voltar uma versão é um PR que troca os dois.
+# A esteira não faz deploy. A versão no ar fica no pedido do serviço, em
+# pedidos/pedidos/servico-<repo>.yaml no kratix-pedidos (spec.versao):
+# publicar ou voltar uma versão é um PR que troca esse campo.
 name: Entrega
 
 on:
