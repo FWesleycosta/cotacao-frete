@@ -21,7 +21,7 @@ O `kustomization.yaml` do homelab-gitops diz exatamente qual commit de `deploy/`
 
 ## Voltar uma versão
 
-Reverta, no homelab-gitops, o PR que publicou a versão atual (ou abra um PR com o `ref=` e o `newTag:` anteriores). Depois do merge, o Argo CD aplica a versão anterior no próximo ciclo (até 3 minutos, ou na hora com **Refresh**). A esteira guarda as 10 imagens mais novas no ghcr.io.
+Reverta, no homelab-gitops, o PR que publicou a versão atual (ou abra um PR com o `ref=` e o `newTag:` anteriores). Depois do merge, o Argo CD aplica a versão anterior no próximo ciclo (até 3 minutos, ou na hora com **Refresh**). A esteira guarda no ghcr.io as 10 imagens mais novas e a que está no ar.
 
 ## Mudar a infraestrutura do serviço
 

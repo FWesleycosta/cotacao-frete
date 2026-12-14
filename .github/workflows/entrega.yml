@@ -43,19 +43,17 @@ jobs:
       - uses: FWesleycosta/Reusable-Actions/.github/actions/entrega@main
 
   limpeza:
-    name: Guarda só as 10 imagens mais novas
+    name: Apaga as imagens antigas
     if: github.event_name != 'pull_request'
     needs: imagem
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       packages: write
-    # A versão no ar e a anterior (para voltar) precisam continuar no
-    # ghcr.io: com folga, porque a publicação vem depois dos merges.
+    # Guarda as 10 mais novas, para dar para voltar, e a versão no ar, por
+    # mais antiga que seja: sem ela no ghcr.io, um Pod novo não sobe.
     steps:
-      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+      - uses: FWesleycosta/Reusable-Actions/.github/actions/limpeza@main
         with:
-          package-name: ${{ github.event.repository.name }}
-          package-type: container
-          min-versions-to-keep: 10
+          token-gitops: ${{ secrets.CATALOGO_TOKEN }}
 # 
