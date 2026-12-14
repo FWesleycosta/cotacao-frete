@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-14
+
+### Alterado
+
+- O serviço passa a ser publicado por um pedido ao Kratix: versão, réplicas e variáveis ficam em `pedidos/pedidos/servico-cotacao-frete.yaml`, no kratix-pedidos, e as ações do portal abrem PR nesse arquivo. Os manifests do Kubernetes passam a ser da plataforma, e a pasta `deploy/` sai deste repositório.
+- A limpeza de imagens antigas nunca apaga a versão que está no ar.
+
+### Adicionado
+
+- Runbook dos avisos e pasta de incidentes na documentação do serviço.
+
 ## [0.2.6] - 2026-12-12
 
 ### Alterado
