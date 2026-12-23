@@ -5,5 +5,13 @@ nav:
   - Operação: operacao.md
   - Runbook: runbook.md
   - Incidentes: incidentes/index.md
+  # Tradução: a página em docs/en/ tem o mesmo caminho do original, e o portal
+  # mostra só o idioma escolhido. Mudou o original? Mude o par.
+  - English:
+      - Home: en/index.md
+      - How delivery works: en/entrega.md
+      - Operations: en/operacao.md
+      - Runbook: en/runbook.md
+      - Incidents: en/incidentes/index.md
 plugins:
   - techdocs-core
