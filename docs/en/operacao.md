@@ -5,7 +5,7 @@
 | Signal                           | Where to see it                                |
 | -------------------------------- | ---------------------------------------------- |
 | Pods, replicas and events        | The service's **Kubernetes** tab in the portal |
-| Logs (JSON, one line per request) | The service's **Logs** tab in the portal      |
+| Logs (JSON, one line per request, except on the probes and `/metrics`) | The service's **Logs** tab in the portal      |
 | Sync and deploy history          | The service's **Argo CD** tab in the portal    |
 | Metrics                          | `GET /metrics` (Prometheus format)             |
 
