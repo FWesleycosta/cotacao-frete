@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-24
+
+### Adicionado
+
+- Documentação do serviço em inglês, mostrada pelo portal conforme o idioma escolhido.
+
+### Alterado
+
+- A página de entrega usa os nomes novos do acesso aos recursos: `somente-leitura` e `leitura-e-escrita`.
+
+### Corrigido
+
+- A documentação diz que `/healthz`, `/readyz` e `/metrics` não geram linha de log e que a imagem não tem shell.
+
 ## [0.2.7] - 2026-12-14
 
 ### Alterado
