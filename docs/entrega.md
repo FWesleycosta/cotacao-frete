@@ -76,10 +76,10 @@ A lista `usa` diz quais recursos o serviço usa. Cada um já foi pedido pelo por
 usa:
   - tipo: banco
     nome: cotacao-frete-pedidos
-    acesso: le-e-grava
+    acesso: leitura-e-escrita
   - tipo: bucket
     nome: vendas-anexos
-    acesso: le # ou le-e-grava
+    acesso: somente-leitura # ou leitura-e-escrita
 ```
 
 O banco põe `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` e `PGPASSWORD` no serviço, um banco por serviço. O bucket põe o nome dele na AWS em `BUCKET_<NOME>`, sem o time (`BUCKET_ANEXOS`), com o acesso pela role do serviço, sem chave guardada. Um apelido em `como` troca o nome da variável.

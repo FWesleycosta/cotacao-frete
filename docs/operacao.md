@@ -5,7 +5,7 @@
 | Sinal                                 | Onde ver                                |
 | ------------------------------------- | --------------------------------------- |
 | Pods, réplicas e eventos              | Aba **Kubernetes** do serviço no portal |
-| Logs (JSON, uma linha por requisição) | Aba **Logs** do serviço no portal       |
+| Logs (JSON, uma linha por requisição, menos nas sondas e em `/metrics`) | Aba **Logs** do serviço no portal       |
 | Sync e histórico de deploys           | Aba **Argo CD** do serviço no portal    |
 | Métricas                              | `GET /metrics` (formato do Prometheus)  |
 
