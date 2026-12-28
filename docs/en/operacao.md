@@ -2,12 +2,12 @@
 
 ## Signals
 
-| Signal                           | Where to see it                                |
-| -------------------------------- | ---------------------------------------------- |
-| Pods, replicas and events        | The service's **Kubernetes** tab in the portal |
-| Logs (JSON, one line per request, except on the probes and `/metrics`) | The service's **Logs** tab in the portal      |
-| Sync and deploy history          | The service's **Argo CD** tab in the portal    |
-| Metrics                          | `GET /metrics` (Prometheus format)             |
+| Signal                                                                 | Where to see it                                             |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Pods, replicas and events                                              | The service's **Operations › Kubernetes** tab in the portal |
+| Logs (JSON, one line per request, except on the probes and `/metrics`) | The service's **Operations › Logs** tab in the portal       |
+| Sync and deploy history                                                | The service's **Delivery › Argo CD** tab in the portal      |
+| Metrics                                                                | `GET /metrics` (Prometheus format)                          |
 
 Exposed metrics:
 
@@ -23,12 +23,12 @@ kubectl -n app-cotacao-frete logs deploy/cotacao-frete --tail=50
 kubectl -n app-cotacao-frete describe pod -l app.kubernetes.io/name=cotacao-frete
 ```
 
-| Symptom                               | Likely cause                               | What to do                                               |
-| ------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
-| `ImagePullBackOff`                    | The image in ghcr.io became private        | Make the package public in _Package settings_ on GitHub  |
-| `ImagePullBackOff` right after a deploy | The image for the commit isn't out yet   | Wait for that commit's `Entrega` pipeline to finish      |
-| 503 in the browser                    | No pod is ready                            | See the Kubernetes tab and the pod events                |
-| `OOMKilled`                           | Memory above the limit                     | Increase `tamanho` in the service request, by PR         |
+| Symptom                                 | Likely cause                           | What to do                                                 |
+| --------------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
+| `ImagePullBackOff`                      | The image in ghcr.io became private    | Make the package public in _Package settings_ on GitHub    |
+| `ImagePullBackOff` right after a deploy | The image for the commit isn't out yet | Wait for that commit's `Entrega` pipeline to finish        |
+| 503 in the browser                      | No pod is ready                        | See the **Operations › Kubernetes** tab and the pod events |
+| `OOMKilled`                             | Memory above the limit                 | Increase `tamanho` in the service request, by PR           |
 
 ## Graceful shutdown
 
