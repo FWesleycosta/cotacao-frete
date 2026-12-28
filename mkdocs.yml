@@ -1,4 +1,6 @@
 site_name: "Cotação de frete"
+# "Editar no GitHub" abre a develop, de onde saem os pull requests.
+edit_uri: https://github.com/FWesleycosta/cotacao-frete/edit/develop/docs/
 nav:
   - Início: index.md
   - Como entrega: entrega.md
