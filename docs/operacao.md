@@ -2,12 +2,12 @@
 
 ## Sinais
 
-| Sinal                                 | Onde ver                                |
-| ------------------------------------- | --------------------------------------- |
-| Pods, réplicas e eventos              | Aba **Kubernetes** do serviço no portal |
-| Logs (JSON, uma linha por requisição, menos nas sondas e em `/metrics`) | Aba **Logs** do serviço no portal       |
-| Sync e histórico de deploys           | Aba **Argo CD** do serviço no portal    |
-| Métricas                              | `GET /metrics` (formato do Prometheus)  |
+| Sinal                                                                   | Onde ver                                       |
+| ----------------------------------------------------------------------- | ---------------------------------------------- |
+| Pods, réplicas e eventos                                                | **Operação › Kubernetes** do serviço no portal |
+| Logs (JSON, uma linha por requisição, menos nas sondas e em `/metrics`) | **Operação › Logs** do serviço no portal       |
+| Sync e histórico de deploys                                             | **Entrega › Argo CD** do serviço no portal     |
+| Métricas                                                                | `GET /metrics` (formato do Prometheus)         |
 
 Métricas expostas:
 
@@ -23,12 +23,12 @@ kubectl -n app-cotacao-frete logs deploy/cotacao-frete --tail=50
 kubectl -n app-cotacao-frete describe pod -l app.kubernetes.io/name=cotacao-frete
 ```
 
-| Sintoma                                   | Causa provável                           | O que fazer                                               |
-| ----------------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
-| `ImagePullBackOff`                        | A imagem no ghcr.io ficou privada        | Torne o pacote público em _Package settings_ no GitHub    |
-| `ImagePullBackOff` logo após publicar     | A imagem do commit ainda não saiu        | Espere a esteira `Entrega` daquele commit terminar        |
-| 503 no navegador                          | Nenhum pod pronto                        | Veja a aba Kubernetes e os eventos do pod                 |
-| `OOMKilled`                               | Memória acima do limite                  | Aumente o `tamanho` no pedido do serviço, por PR          |
+| Sintoma                               | Causa provável                    | O que fazer                                            |
+| ------------------------------------- | --------------------------------- | ------------------------------------------------------ |
+| `ImagePullBackOff`                    | A imagem no ghcr.io ficou privada | Torne o pacote público em _Package settings_ no GitHub |
+| `ImagePullBackOff` logo após publicar | A imagem do commit ainda não saiu | Espere a esteira `Entrega` daquele commit terminar     |
+| 503 no navegador                      | Nenhum pod pronto                 | Veja **Operação › Kubernetes** e os eventos do pod     |
+| `OOMKilled`                           | Memória acima do limite           | Aumente o `tamanho` no pedido do serviço, por PR       |
 
 ## Desligamento gracioso
 

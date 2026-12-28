@@ -2,14 +2,14 @@
 
 Freight quote API, showcase of the platform's golden path
 
-|                         |                                |
-| ----------------------- | ------------------------------ |
-| Address                 | <https://cotacao-frete.apps.lab.local>   |
-| Language                | Go    |
-| Namespace               | `app-cotacao-frete`       |
-| Argo CD Application     | `app-cotacao-frete`       |
-| Image                   | `ghcr.io/fwesleycosta/cotacao-frete` |
-| Owner                   | `vendas`                |
+|                     |                                        |
+| ------------------- | -------------------------------------- |
+| Address             | <https://cotacao-frete.apps.lab.local> |
+| Language            | Go                                     |
+| Namespace           | `app-cotacao-frete`                    |
+| Argo CD Application | `app-cotacao-frete`                    |
+| Image               | `ghcr.io/fwesleycosta/cotacao-frete`   |
+| Owner               | `vendas`                               |
 
 ## What comes ready
 
@@ -19,4 +19,4 @@ Freight quote API, showcase of the platform's golden path
 - **Kubernetes**: Deployment, Service, HTTPRoute with HTTPS, HPA (2 to 4 replicas), PodDisruptionBudget and NetworkPolicy (only the gateway reaches the service).
 - **Git Flow**: `develop` and `main` are protected, with lint, tests and a title that follows the standard required on every pull request.
 - **GitOps**: the service request in kratix-pedidos says what is live, and each version is a PR there. Kratix generates the manifests and Argo CD applies them, so this repository only has the code.
-- **Catalog**: Kubernetes, Logs and Argo CD tabs already connected to this service.
+- **Catalog**: **Operations › Kubernetes**, **Operations › Logs** and **Delivery › Argo CD** already connected to this service.
