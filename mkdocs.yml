@@ -1,4 +1,4 @@
-site_name: "Cotacao Frete"
+site_name: "Cotação de frete"
 nav:
   - Início: index.md
   - Como entrega: entrega.md

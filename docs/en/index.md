@@ -1,4 +1,4 @@
-# Cotacao Frete
+# Cotação de frete
 
 Freight quote API, showcase of the platform's golden path
 

@@ -1,4 +1,4 @@
-# Cotacao Frete
+# Cotação de frete
 
 API de cotações de frete, vitrine do caminho dourado da plataforma
 
