@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-28
+
+### Alterado
+
+- No catálogo, a anotação que aponta o pedido do serviço no kratix-pedidos passa a ser `trilha.io/publicacao`, no lugar de `lab.local/publicacao`.
+
+### Corrigido
+
+- A documentação usa o nome "Cotação de frete" e o caminho atual das abas do portal, e o link de edição abre a `develop`.
+
 ## [0.2.8] - 2026-12-24
 
 ### Adicionado
