@@ -17,7 +17,7 @@ metadata:
     argocd/app-name: app-cotacao-frete
     # O pedido do serviço no kratix-pedidos: versão no ar, réplicas e
     # variáveis. As ações do portal abrem PR nesse arquivo.
-    lab.local/publicacao: pedidos/pedidos/servico-cotacao-frete.yaml
+    trilha.io/publicacao: pedidos/pedidos/servico-cotacao-frete.yaml
   links:
     - url: https://cotacao-frete.apps.lab.local
       title: Serviço no ar
