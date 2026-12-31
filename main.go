@@ -13,6 +13,7 @@ import (
 	"time"
 )
 
+// Teste do ambiente de preview: este comentário não entra na develop.
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	cfg := Config{
