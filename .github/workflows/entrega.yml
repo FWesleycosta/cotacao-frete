@@ -54,6 +54,4 @@ jobs:
     # mais antiga que seja: sem ela no ghcr.io, um Pod novo não sobe.
     steps:
       - uses: FWesleycosta/Reusable-Actions/.github/actions/limpeza@main
-        with:
-          token-gitops: ${{ secrets.CATALOGO_TOKEN }}
 # 
