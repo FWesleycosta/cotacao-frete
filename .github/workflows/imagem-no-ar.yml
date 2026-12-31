@@ -24,6 +24,4 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    secrets:
-      CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
 # 

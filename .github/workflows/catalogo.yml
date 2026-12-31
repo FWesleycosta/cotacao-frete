@@ -2,8 +2,8 @@
 #
 # É o check obrigatório "catalogo / Catálogo no padrão" da develop e da main.
 # As regras ficam no Reusable-Actions (validar-catalogo.yml). O secret
-# CATALOGO_TOKEN lê os times, sistemas e áreas do backstage e foi gravado
-# pelo portal na criação do repositório.
+# CATALOGO_TOKEN lê os times, sistemas e áreas do plataforma-dados, a cópia
+# reduzida do catálogo, e foi gravado pelo portal na criação do repositório.
 name: Catálogo
 
 on:
